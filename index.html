@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Binds Multi FPS V1</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg-dark: #0a0a0f;
+    --bg-card: #12121a;
+    --bg-card-hover: #1a1a25;
+    --border-color: #2a2a3a;
+    --accent-green: #0f0;
+    --accent-blue: #3ABEFF;
+    --accent-purple: #B27FFF;
+    --accent-pink: #ff69b4;
+    --accent-red: #ff0000;
+    --accent-orange: #ff8c00;
+    --accent-cyan: #00d4ff;
+    --accent-yellow: #ffd700;
+    --accent-gray: #555;
+    --text-primary: #ffffff;
+    --text-secondary: #8888aa;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    background: #04040a;
+    color: var(--text-primary);
+    font-family: 'Rajdhani', sans-serif;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+#bg-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.container { max-width: 1000px; margin: 0 auto; padding: 40px 20px; position: relative; z-index: 3; }
+
+/* ---- HEADER ---- */
+header { text-align: center; margin-bottom: 60px; position: relative; }
+header::after { content:''; position:absolute; bottom:-20px; left:50%; transform:translateX(-50%); width:300px; height:1px; background:linear-gradient(90deg,transparent,var(--accent-cyan),transparent); }
+.logo { font-family:'Orbitron',sans-serif; font-size:3.2rem; font-weight:900; letter-spacing:6px; color:#000; text-shadow:0 0 10px rgba(0,212,255,0.9),0 0 20px rgba(0,212,255,0.7),0 0 40px rgba(0,212,255,0.5),0 0 80px rgba(0,212,255,0.3); animation:logoPulse 3s ease-in-out infinite alternate; }
+@keyframes logoPulse { 0%{text-shadow:0 0 10px rgba(0,212,255,0.9),0 0 20px rgba(0,212,255,0.7),0 0 40px rgba(0,212,255,0.4);} 100%{text-shadow:0 0 20px rgba(0,212,255,1),0 0 40px rgba(0,212,255,0.9),0 0 80px rgba(0,212,255,0.6),0 0 120px rgba(0,212,255,0.3);} }
+.subtitle { font-family:'Orbitron',sans-serif; font-size:0.9rem; color:#000; text-shadow:0 0 5px rgba(0,212,255,0.8),0 0 10px rgba(0,212,255,0.6),0 0 20px rgba(0,212,255,0.4); letter-spacing:5px; margin-top:10px; text-transform:uppercase; }
+
+/* ---- SECTION TITLE ---- */
+.section-title { font-family:'Orbitron',sans-serif; font-size:1.4rem; font-weight:700; color:var(--accent-cyan); margin:50px 0 25px; padding-bottom:10px; border-bottom:1px solid rgba(0,212,255,0.3); display:flex; align-items:center; gap:15px; text-shadow:0 0 10px var(--accent-cyan),0 0 20px var(--accent-cyan); position:relative; }
+.section-title::after { content:''; position:absolute; bottom:-1px; left:0; width:80px; height:2px; background:var(--accent-cyan); box-shadow:0 0 10px var(--accent-cyan); }
+
+/* ---- PAGE LABEL ---- */
+.page-label { display:inline-block; font-family:'Orbitron',sans-serif; font-size:0.65rem; letter-spacing:2px; padding:3px 10px; border-radius:4px; margin-bottom:8px; font-weight:700; }
+
+/* ---- FEATURE CARDS ---- */
+.features-grid { display:grid; gap:20px; }
+.feature-card { background:var(--bg-card); border:1px solid var(--border-color); border-radius:12px; padding:25px; transition:all 0.3s ease; position:relative; overflow:hidden; }
+.feature-card::after { content:''; position:absolute; top:-50%; left:-60%; width:40%; height:200%; background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,0.06) 50%,transparent 60%); transform:skewX(-15deg); transition:left 0.5s ease; pointer-events:none; }
+.feature-card:hover::after { left:120%; }
+.feature-card::before { content:''; position:absolute; top:0; left:0; width:4px; height:100%; background:var(--card-accent,var(--accent-cyan)); box-shadow:0 0 18px var(--card-accent,var(--accent-cyan)),0 0 6px var(--card-accent,var(--accent-cyan)); transition:box-shadow 0.3s; }
+.feature-card:hover { background:var(--bg-card-hover); transform:translateX(5px); border-color:var(--card-accent,var(--accent-cyan)); box-shadow:0 0 25px var(--card-accent,var(--accent-cyan)),0 0 8px var(--card-accent,var(--accent-cyan)); }
+.feature-card:hover::before { box-shadow:0 0 30px var(--card-accent,var(--accent-cyan)),0 0 10px var(--card-accent,var(--accent-cyan)); }
+.feature-card.green  { --card-accent: var(--accent-green); }
+.feature-card.blue   { --card-accent: var(--accent-blue); }
+.feature-card.purple { --card-accent: var(--accent-purple); }
+.feature-card.pink   { --card-accent: var(--accent-pink); }
+.feature-card.orange { --card-accent: var(--accent-orange); }
+.feature-card.cyan   { --card-accent: var(--accent-cyan); }
+.feature-card.yellow { --card-accent: var(--accent-yellow); }
+.feature-card.red    { --card-accent: var(--accent-red); }
+.feature-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:15px; flex-wrap:wrap; gap:10px; }
+.feature-name { font-family:'Orbitron',sans-serif; font-size:1.1rem; font-weight:700; color:var(--text-primary); }
+.feature-combo { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.key { border-radius:6px; padding:6px 12px; font-family:'Orbitron',sans-serif; font-size:0.8rem; font-weight:700; color:#000; white-space:nowrap; position:relative; transition:transform 0.2s,box-shadow 0.2s; }
+.key:hover { transform:translateY(-2px); }
+.key-plus { color:var(--text-secondary); font-weight:700; }
+.feature-desc { font-size:1.05rem; line-height:1.7; }
+
+/* ---- LED ---- */
+.led-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:15px; margin-top:10px; }
+.led-item { display:flex; align-items:center; gap:15px; padding:15px; background:var(--bg-card); border-radius:8px; border:1px solid var(--border-color); transition:transform 0.2s,border-color 0.2s; }
+.led-item:hover { transform:translateY(-2px); border-color:#3a3a5a; }
+.led-dot { width:24px; height:24px; border-radius:50%; box-shadow:0 0 15px currentColor,inset 0 0 10px rgba(255,255,255,0.3); flex-shrink:0; animation:pulse 2s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+.led-dot.green  { background:var(--accent-green);  color:var(--accent-green); }
+.led-dot.blue   { background:var(--accent-blue);   color:var(--accent-blue); }
+.led-dot.purple { background:var(--accent-purple); color:var(--accent-purple); }
+.led-dot.pink   { background:var(--accent-pink);   color:var(--accent-pink); }
+.led-dot.orange { background:var(--accent-orange); color:var(--accent-orange); }
+.led-dot.cyan   { background:var(--accent-cyan);   color:var(--accent-cyan); }
+.led-dot.yellow { background:var(--accent-yellow); color:var(--accent-yellow); }
+.led-dot.red    { background:var(--accent-red);    color:var(--accent-red); }
+.led-dot.white  { background:#fff; color:#fff; }
+.led-dot.gray   { background:var(--accent-gray);   color:var(--accent-gray); }
+.led-label { font-size:1rem; color:var(--text-secondary); }
+.led-label strong { color:var(--text-primary); }
+
+/* ---- QUICK REF ---- */
+.quick-ref { background:var(--bg-card); border:1px solid var(--border-color); border-radius:12px; padding:25px; overflow-x:auto; }
+.quick-ref table { width:100%; border-collapse:collapse; }
+.quick-ref th, .quick-ref td { padding:12px 15px; text-align:left; border-bottom:1px solid var(--border-color); }
+.quick-ref th { font-family:'Orbitron',sans-serif; font-size:0.8rem; color:var(--accent-cyan); text-shadow:0 0 10px var(--accent-cyan); text-transform:uppercase; letter-spacing:2px; }
+.quick-ref tr:last-child td { border-bottom:none; }
+.quick-ref tr { transition:background 0.2s; }
+.quick-ref tr:hover { background:var(--bg-card-hover); }
+
+/* ---- TIPS ---- */
+.tips-list { list-style:none; }
+.tips-list li { padding:15px 20px 15px 50px; position:relative; background:var(--bg-card); margin-bottom:10px; border-radius:8px; border-left:3px solid var(--accent-cyan); font-size:1.05rem; transition:transform 0.2s,border-color 0.2s; }
+.tips-list li:hover { transform:translateX(4px); }
+.tips-list li::before { content:'▸'; position:absolute; left:20px; color:var(--accent-cyan); font-size:1.2rem; }
+
+/* ---- FOOTER ---- */
+footer { text-align:center; padding:40px 20px; border-top:1px solid var(--border-color); margin-top:60px; position:relative; }
+footer::before { content:''; position:absolute; top:-1px; left:50%; transform:translateX(-50%); width:200px; height:1px; background:linear-gradient(90deg,transparent,var(--accent-cyan),transparent); }
+footer p { color:var(--text-secondary); font-size:0.95rem; margin-bottom:10px; }
+footer .author { font-family:'Orbitron',sans-serif; color:#000; text-shadow:0 0 8px rgba(0,212,255,0.9),0 0 16px rgba(0,212,255,0.7),0 0 24px rgba(0,212,255,0.5); font-weight:700; font-size:1.1rem; }
+
+/* Scanlines */
+.scanlines { position:fixed; inset:0; background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.03) 2px,rgba(0,0,0,0.03) 4px); pointer-events:none; z-index:2; }
+
+/* OLED GLOW */
+.oled-green  { border-color:#0f0 !important; box-shadow:0 0 18px rgba(0,255,0,0.5),0 0 40px rgba(0,255,0,0.2),inset 0 0 20px rgba(0,255,0,0.05) !important; animation:oledPulse-green 2.5s ease-in-out infinite alternate; }
+.oled-cyan   { border-color:#00d4ff !important; box-shadow:0 0 18px rgba(0,212,255,0.5),0 0 40px rgba(0,212,255,0.2),inset 0 0 20px rgba(0,212,255,0.05) !important; animation:oledPulse-cyan 2.5s ease-in-out infinite alternate; }
+.oled-orange { border-color:#ff8c00 !important; box-shadow:0 0 18px rgba(255,140,0,0.5),0 0 40px rgba(255,140,0,0.2),inset 0 0 20px rgba(255,140,0,0.05) !important; animation:oledPulse-orange 2.5s ease-in-out infinite alternate; }
+.oled-purple { border-color:#B27FFF !important; box-shadow:0 0 18px rgba(178,127,255,0.5),0 0 40px rgba(178,127,255,0.2),inset 0 0 20px rgba(178,127,255,0.05) !important; animation:oledPulse-purple 2.5s ease-in-out infinite alternate; }
+.oled-yellow { border-color:#ffd700 !important; box-shadow:0 0 18px rgba(255,215,0,0.5),0 0 40px rgba(255,215,0,0.2),inset 0 0 20px rgba(255,215,0,0.05) !important; animation:oledPulse-yellow 2.5s ease-in-out infinite alternate; }
+.oled-blue   { border-color:#3ABEFF !important; box-shadow:0 0 18px rgba(58,190,255,0.5),0 0 40px rgba(58,190,255,0.2),inset 0 0 20px rgba(58,190,255,0.05) !important; animation:oledPulse-blue 2.5s ease-in-out infinite alternate; }
+.oled-red    { border-color:#ff0000 !important; box-shadow:0 0 18px rgba(255,0,0,0.5),0 0 40px rgba(255,0,0,0.2),inset 0 0 20px rgba(255,0,0,0.05) !important; animation:oledPulse-red 2.5s ease-in-out infinite alternate; }
+@keyframes oledPulse-green  { 0%{box-shadow:0 0 12px rgba(0,255,0,0.4),0 0 25px rgba(0,255,0,0.15),inset 0 0 15px rgba(0,255,0,0.04)} 100%{box-shadow:0 0 25px rgba(0,255,0,0.7),0 0 55px rgba(0,255,0,0.3),inset 0 0 25px rgba(0,255,0,0.08)} }
+@keyframes oledPulse-cyan   { 0%{box-shadow:0 0 12px rgba(0,212,255,0.4),0 0 25px rgba(0,212,255,0.15),inset 0 0 15px rgba(0,212,255,0.04)} 100%{box-shadow:0 0 25px rgba(0,212,255,0.7),0 0 55px rgba(0,212,255,0.3),inset 0 0 25px rgba(0,212,255,0.08)} }
+@keyframes oledPulse-orange { 0%{box-shadow:0 0 12px rgba(255,140,0,0.4),0 0 25px rgba(255,140,0,0.15),inset 0 0 15px rgba(255,140,0,0.04)} 100%{box-shadow:0 0 25px rgba(255,140,0,0.7),0 0 55px rgba(255,140,0,0.3),inset 0 0 25px rgba(255,140,0,0.08)} }
+@keyframes oledPulse-purple { 0%{box-shadow:0 0 12px rgba(178,127,255,0.4),0 0 25px rgba(178,127,255,0.15),inset 0 0 15px rgba(178,127,255,0.04)} 100%{box-shadow:0 0 25px rgba(178,127,255,0.7),0 0 55px rgba(178,127,255,0.3),inset 0 0 25px rgba(178,127,255,0.08)} }
+@keyframes oledPulse-yellow { 0%{box-shadow:0 0 12px rgba(255,215,0,0.4),0 0 25px rgba(255,215,0,0.15),inset 0 0 15px rgba(255,215,0,0.04)} 100%{box-shadow:0 0 25px rgba(255,215,0,0.7),0 0 55px rgba(255,215,0,0.3),inset 0 0 25px rgba(255,215,0,0.08)} }
+@keyframes oledPulse-blue   { 0%{box-shadow:0 0 12px rgba(58,190,255,0.4),0 0 25px rgba(58,190,255,0.15),inset 0 0 15px rgba(58,190,255,0.04)} 100%{box-shadow:0 0 25px rgba(58,190,255,0.7),0 0 55px rgba(58,190,255,0.3),inset 0 0 25px rgba(58,190,255,0.08)} }
+@keyframes oledPulse-red    { 0%{box-shadow:0 0 12px rgba(255,0,0,0.4),0 0 25px rgba(255,0,0,0.15),inset 0 0 15px rgba(255,0,0,0.04)} 100%{box-shadow:0 0 25px rgba(255,0,0,0.7),0 0 55px rgba(255,0,0,0.3),inset 0 0 25px rgba(255,0,0,0.08)} }
+@media(max-width:600px){ .logo{font-size:2rem;} .feature-header{flex-direction:column;} .led-grid{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+<div class="scanlines"></div>
+<div class="container">
+
+<!-- HEADER -->
+<header>
+  <h1 class="logo">BINDS MULTI FPS</h1>
+  <p class="subtitle">Binds Multi FPS Script V1.0</p>
+  <div style="margin-top:20px;">
+    <div style="color:#000;text-shadow:0 0 5px var(--accent-cyan),0 0 10px var(--accent-cyan),0 0 15px var(--accent-cyan);font-family:'Orbitron',sans-serif;font-weight:700;font-size:0.9rem;letter-spacing:2px;text-align:center;">by O.BINDS</div>
+    <div style="color:#000;text-shadow:0 0 5px var(--accent-cyan),0 0 10px var(--accent-cyan);font-family:'Orbitron',sans-serif;font-size:0.75rem;letter-spacing:2px;text-align:center;margin-top:6px;">HMU For Script @o.binds</div>
+  </div>
+</header>
+
+<!-- FEATURES -->
+<section>
+<h2 class="section-title">Features</h2>
+<div class="features-grid">
+
+<!-- OPEN MENU -->
+<div class="feature-card cyan">
+  <div style="margin-bottom:8px;"><span class="page-label" style="background:rgba(0,212,255,0.15);color:var(--accent-cyan);border:1px solid rgba(0,212,255,0.3);">ALL PAGES</span></div>
+  <div class="feature-header">
+    <span class="feature-name" style="color:var(--accent-cyan);text-shadow:0 0 8px var(--accent-cyan);">Open Menu</span>
+    <div class="feature-combo">
+      <span class="key" style="background:var(--accent-cyan);text-shadow:0 0 5px var(--accent-cyan);">L2</span>
+      <span class="key-plus">+</span>
+      <span class="key" style="background:var(--accent-cyan);text-shadow:0 0 5px var(--accent-cyan);">OPTIONS</span>
+    </div>
+  </div>
+  <p class="feature-desc" style="color:var(--accent-cyan);">Hold L2 and press Options to open the menu. Use <strong style="color:#fff;">UP/DOWN</strong> to navigate categories, <strong style="color:#fff;">CROSS</strong> to enter, <strong style="color:#fff;">CIRCLE</strong> to go back, and <strong style="color:#fff;">LEFT/RIGHT</strong> to flip between pages inside a category.</p>
+</div>
+
+<!-- ══════════════════════ R6 ATTACKERS ══════════════════════ -->
+<div style="margin-top:10px;"><span class="page-label" style="background:rgba(255,140,0,0.15);color:var(--accent-orange);border:1px solid rgba(255,140,0,0.4);font-family:'Orbitron',sans-serif;font-size:0.8rem;padding:6px 16px;">RAINBOW SIX — ATTACKERS</span></div>
+
+<!-- R6 ATK Operator & Gun -->
+<div class="feature-card orange">
+  <div style="margin-bottom:8px;"><span class="page-label" style="background:rgba(255,140,0,0.15);color:var(--accent-orange);border:1px solid rgba(255,140,0,0.3);">ATTACKERS — Op &amp; Gun</span></div>
+  <div class="feature-header">
+    <span class="feature-name" style="color:var(--accent-orange);text-shadow:0 0 8px var(--accent-orange);">Operator &amp; Gun Select</span>
+    <div class="feature-combo">
+      <span class="key" style="background:var(--accent-orange);text-shadow:0 0 5px var(--accent-orange);">MENU ONLY</span>
+    </div>
+  </div>
+  <p class="feature-desc" style="color:var(--accent-orange);">Select your Attacker operator (Sledge, Ash, Thermite, Twitch and all 39 ops) and choose your active gun slot (Primary or Secondary). The script loads that operator's specific Anti-Recoil and Rapid Fire settings automatically.</p>
+</div>
+
+<!-- R6 ATK Anti-Recoil -->
+<div class="feature-card red">
+  <div style="margin-bottom:8px;"><span class="page-label" style="background:rgba(255,0,0,0.15);color:var(--accent-red);border:1px solid rgba(255,0,0,0.3);">ATTACKERS — Anti-Recoil</span></div>
+  <div class="feature-header">
+    <span class="feature-name" style="color:var(--accent-red);text-shadow:0 0 8px var(--accent-red);">Anti-Recoil</span>
+    <div class="feature-combo">
+      <span class="key" style="background:var(--accent-red);text-shadow:0 0 5px var(--accent-red);">MENU ONLY</span>
+    </div>
+  </div>
+  <p class="feature-desc" style="color:var(--accent-red);">Per-operator Anti-Recoil with tuned vertical and horizontal values for each gun. Adjust AR Vertical and AR Horizontal for both Primary and Secondary independently. Supports inverted AR mode and automatic separation of primary vs secondary settings.</p>
+</div>
+
+<!-- R6 ATK Rapid Fire -->
+<div class="feature-card green">
+  <div style="margin-bottom:8px;"><span class="page-label" style="background:rgba(0,255,0,0.15);color:var(--accent-green);border:1px solid rgba(0,255,0,0.3);">ATTACKERS — Rapid Fire</span></div>
+  <div class="feature-header">
+    <span class="feature-name" style="color:var(--accent-green);text-shadow:0 0 8px var(--accent-green);">Rapid Fire</span>
+    <div class="feature-combo">
+      <span class="key" style="background:var(--accent-green);text-shadow:0 0 5px var(--accent-green);">MENU ONLY</span>
+    </div>
+  </div>
+  <p class="feature-desc" style="color:var(--accent-green);">Enables rapid fire on your selected weapon. Toggle on/off, adjust RF Speed, enable <strong style="color:#fff;">RF For All</strong> (applies to any gun regardless of operator) and <strong style="color:#fff;">Skeleton Key RF</strong> for secondary weapon rapid fire. Default RF mode is set per operator automatically.</p>
+</div>
+
+<!-- R6 ATK Movement -->
+<div class="feature-card blue">
+  <div style="margin-bottom:8px;"><span class="page-label" style="background:rgba(58,190,255,0.15);color:var(--accent-blue);border:1px solid rgba(58,190,255,0.3);">ATTACKERS — Movement</span></div>
+  <div class="feature-header">
+    <span class="feature-name" style="color:var(--accent-blue);text-shadow:0 0 8px var(--accent-blue);">Movement Macros</span>
+    <div class="feature-combo">
+      <span class="key" style="background:var(--accent-blue);text-shadow:0 0 5px var(--accent-blue);">MENU ONLY</span>
+    </div>
+  </div>
+  <p class="feature-desc" style="color:var(--accent-blue);">Full suite of movement automation:
+    <br><strong style="color:#fff;">Crouch Spam</strong> — rapid crouch/stand cycling with adjustable speed
+    <br><strong style="color:#fff;">Strafe</strong> — left-right strafing with speed control
+    <br><strong style="color:#fff;">Shaiko</strong> — Shaiko lean movement with speed control
+    <br><strong style="color:#fff;">Lean Spam</strong> — rapid lean left/right with speed control
+    <br><strong style="color:#fff;">Prone Shot</strong> — automatically goes prone when firing
+    <br><strong style="color:#fff;">Tea Bag</strong> — automated tea bagging with speed control
+    <br><strong style="color:#fff;">Auto Lean</strong> — automatic lean when aiming
+    <br><strong style="color:#fff;">Hip Lean</strong> — leans while hip firing
+  </p>
+</div>
+
+<!-- R6 ATK Misc -->
+<div class="feature-card purple">
+  <div style="margin-bottom:8px;"><span class="page-label" style="background:rgba(178,127,255,0.15);color:var(--accent-purple);border:1px solid rgba(178,127,255,0.3);">ATTACKERS — Misc</span></div>
+  <div class="feature-header">
+    <span class="feature-name" style="color:var(--accent-purple);text-shadow:0 0 8px var(--accent-purple);">Misc Settings</span>
+    <div class="feature-combo">
+      <span class="key" style="background:var(--accent-purple);text-shadow:0 0 5px var(--accent-purple);">MENU ONLY</span>
+    </div>
+  </div>
+  <p class="feature-desc" style="color:var(--accent-purple);">
+    <strong style="color:#fff;">Dead Zone</strong> — adjustable stick dead zone<br>
+    <strong style="color:#fff;">On Cams</strong> — special mode for drone/camera view<br>
+    <strong style="color:#fff;">Pin On Shot</strong> — pins crosshair on shot for precision<br>
+    <strong style="color:#fff;">Auto Scan</strong> — automated scanning movement<br>
+    <strong style="color:#fff;">Inverted AR</strong> — flips anti-recoil direction<br>
+    <strong style="color:#fff;">Abilities</strong> — macro for operator ability activation<br>
+    <strong style="color:#fff;">LED</strong> — customize the LED colour for this operator
+  </p>
+</div>
+
+<!-- ══════════════════════ R6 DEFENDERS ══════════════════════ -->
+<div style="margin-top:10px;"><span class="page-label" style="background:rgba(0,212,255,0.15);color:var(--accent-cyan);border:1px solid rgba(0,212,255,0.4);font-family:'Orbitron',sans-serif;font-size:0.8rem;padding:6px 16px;">RAINBOW SIX — DEFENDERS</span></div>
+
+<!-- R6 DEF Operator & Gun -->
+<div class="feature-card cyan">
+  <div style="margin-bottom:8px;"><span class="page-label" style="background:rgba(0,212,255,0.15);color:var(--accent-cyan);border:1px solid rgba(0,212,255,0.3);">DEFENDERS — Op &amp; Gun</span></div>
+  <div class="feature-header">
+    <span class="feature-name" style="color:var(--accent-cyan);text-shadow:0 0 8px var(--accent-cyan);">Operator &amp; Gun Select</span>
+    <div class="feature-combo">
+      <span class="key" style="background:var(--accent-cyan);text-shadow:0 0 5px var(--accent-cyan);">MENU ONLY</span>
+    </div>
+  </div>
+  <p class="feature-desc" style="color:var(--accent-cyan);">Select your Defender operator (Smoke, Mute, Jager, Caveira, Mira and all 38 defenders) and your active gun slot. All Anti-Recoil and Rapid Fire settings load automatically for the chosen operator and weapon.</p>
+</div>
+
+<!-- R6 DEF Anti-Recoil -->
+<div class="feature-card red">
+  <div style="margin-bottom:8px;"><span class="page-label" style="background:rgba(255,0,0,0.15);color:var(--accent-red);border:1px solid rgba(255,0,0,0.3);">DEFENDERS — Anti-Recoil</span></div>
+  <div class="feature-header">
+    <span class="feature-name" style="color:var(--accent-red);text-shadow:0 0 8px var(--accent-red);">Anti-Recoil</span>
+    <div class="feature-combo">
+      <span class="key" style="background:var(--accent-red);text-shadow:0 0 5px var(--accent-red);">MENU ONLY</span>
+    </div>
+  </div>
+  <p class="feature-desc" style="color:var(--accent-red);">Same full Anti-Recoil system as Attackers — per-operator tuned vertical and horizontal values, independently adjustable for Primary and Secondary. Inverted AR available. Settings persist per operator.</p>
+</div>
+
+<!-- R6 DEF Rapid Fire -->
+<div class="feature-card green">
+  <div style="margin-bottom:8px;"><span class="page-label" style="background:rgba(0,255,0,0.15);color:var(--accent-green);border:1px solid rgba(0,255,0,0.3);">DEFENDERS — Rapid Fire</span></div>
+  <div class="feature-header">
+    <span class="feature-name" style="color:var(--accent-green);text-shadow:0 0 8px var(--accent-green);">Rapid Fire</span>
+    <div class="feature-combo">
+      <span class="key" style="background:var(--accent-green);text-shadow:0 0 5px var(--accent-green);">MENU ONLY</span>
+    </div>
+  </div>
+  <p class="feature-desc" style="color:var(--accent-green);">Same Rapid Fire system as Attackers — toggle, adjust speed, RF For All mode. Defender default RF presets are set per operator. Works across all Defender weapons.</p>
+</div>
+
+<!-- R6 DEF Movement -->
+<div class="feature-card blue">
+  <div style="margin-bottom:8px;"><span class="page-label" style="background:rgba(58,190,255,0.15);color:var(--accent-blue);border:1px solid rgba(58,190,255,0.3);">DEFENDERS — Movement</span></div>
+  <div class="feature-header">
+    <span class="feature-name" style="color:var(--accent-blue);text-shadow:0 0 8px var(--accent-blue);">Movement Macros</span>
+    <div class="feature-combo">
+      <span class="key" style="background:var(--accent-blue);text-shadow:0 0 5px var(--accent-blue);">MENU ONLY</span>
+    </div>
+  </div>
+  <p class="feature-desc" style="color:var(--accent-blue);">Full identical movement suite as Attackers — Crouch Spam, Strafe, Shaiko, Lean Spam, Prone Shot, Tea Bag, Auto Lean, Hip Lean — all with their own speed settings, saved independently from the Attacker side.</p>
+</div>
+
+<!-- R6 DEF Misc -->
+<div class="feature-card purple">
+  <div style="margin-bottom:8px;"><span class="page-label" style="background:rgba(178,127,255,0.15);color:var(--accent-purple);border:1px solid rgba(178,127,255,0.3);">DEFENDERS — Misc</span></div>
+  <div class="feature-header">
+    <span class="feature-name" style="color:var(--accent-purple);text-shadow:0 0 8px var(--accent-purple);">Misc Settings</span>
+    <div class="feature-combo">
+      <span class="key" style="background:var(--accent-purple);text-shadow:0 0 5px var(--accent-purple);">MENU ONLY</span>
+    </div>
+  </div>
+  <p class="feature-desc" style="color:var(--accent-purple);">Dead Zone, On Cams, Pin On Shot, Auto Scan, Inverted AR, Abilities and LED — same options as Attackers, all saved and recalled per Defender operator independently.</p>
+</div>
+
+<!-- ══════════════════════ BO7-WZ ══════════════════════ -->
+<div style="margin-top:10px;"><span class="page-label" style="background:rgba(0,255,0,0.15);color:var(--accent-green);border:1px solid rgba(0,255,0,0.4);font-family:'Orbitron',sans-serif;font-size:0.8rem;padding:6px 16px;">BO7-WZ — MP / WARZONE</span></div>
+
+<!-- BO7-WZ Anti-Recoil -->
+<div class="feature-card green oled-green">
+  <div style="margin-bottom:8px;"><span class="page-label" style="background:rgba(0,255,0,0.15);color:var(--accent-green);border:1px solid rgba(0,255,0,0.3);">BO7-WZ — MP / WARZONE</span></div>
+  <div class="feature-header">
+    <span class="feature-name" style="color:var(--accent-green);text-shadow:0 0 8px var(--accent-green);">Anti-Recoil</span>
+    <div class="feature-combo">
+      <span class="key" style="background:var(--accent-green);text-shadow:0 0 5px var(--accent-green);">MENU ONLY</span>
+    </div>
+  </div>
+  <p class="feature-desc" style="color:var(--accent-green);">Toggles Anti-Recoil on/off. Activates while holding both <strong style="color:#fff;">ADS (L2) + Fire (R2)</strong>. Adjust Vertical and Horizontal strength through the menu. Default: V=22, H=0.</p>
+</div>
+
+<!-- BO7-WZ Bull Tracker -->
+<div class="feature-card cyan oled-cyan">
+  <div style="margin-bottom:8px;"><span class="page-label" style="background:rgba(0,212,255,0.15);color:var(--accent-cyan);border:1px solid rgba(0,212,255,0.3);">BO7-WZ — MP / WARZONE</span></div>
+  <div class="feature-header">
+    <span class="feature-name" style="color:var(--accent-cyan);text-shadow:0 0 8px var(--accent-cyan);">Bull Tracker V4</span>
+    <div class="feature-combo">
+      <span class="key" style="background:var(--accent-cyan);text-shadow:0 0 5px var(--accent-cyan);">MENU ONLY</span>
+    </div>
+  </div>
+  <p class="feature-desc" style="color:var(--accent-cyan);">Toggles Bull Tracker V4 aim assist. Activates when ADS or firing. Adjustable Tracker Strength and Tracker Speed through the menu. Default: Str=12, Spd=24.</p>
+</div>
+
+<!-- BO7-WZ Triple Aim -->
+<div class="feature-card purple oled-purple">
+  <div style="margin-bottom:8px;"><span class="page-label" style="background:rgba(178,127,255,0.15);color:var(--accent-purple);border:1px solid rgba(178,127,255,0.3);">BO7-WZ — MP / WARZONE</span></div>
+  <div class="feature-header">
+    <span class="feature-name" style="color:var(--accent-purple);text-shadow:0 0 8px var(--accent-purple);">Triple Aim V4 (Sticky AA)</span>
+    <div class="feature-combo">
+      <span class="key" style="background:var(--accent-purple);text-shadow:0 0 5px var(--accent-purple);">MENU ONLY</span>
+    </div>
+  </div>
+  <p class="feature-desc" style="color:var(--accent-purple);">Toggles Triple Aim V4 sticky aim assist. Applies different aim values for ADS only, ADS+Fire, and hip fire. All six size/wait values are adjustable through the menu.</p>
+</div>
+
+<!-- BO7-WZ Strafe Assist -->
+<div class="feature-card blue oled-blue">
+  <div style="margin-bottom:8px;"><span class="page-label" style="background:rgba(58,190,255,0.15);color:var(--accent-blue);border:1px solid rgba(58,190,255,0.3);">BO7-WZ — MP / WARZONE</span></div>
+  <div class="feature-header">
+    <span class="feature-name" style="color:var(--accent-blue);text-shadow:0 0 8px var(--accent-blue);">Strafe Assist</span>
+    <div class="feature-combo">
+      <span class="key" style="background:var(--accent-blue);text-shadow:0 0 5px var(--accent-blue);">MENU ONLY</span>
+    </div>
+  </div>
+  <p class="feature-desc" style="color:var(--accent-blue);">Toggles Strafe Assist — applies left stick strafing during the initial fire window. Strafe Time and Strafe Strength adjustable through the menu.</p>
+</div>
+
+<!-- ═══════════════ BO7-WZ ZOMBIES ═══════════════ -->
+<div style="margin-top:10px;"><span class="page-label" style="background:rgba(255,140,0,0.15);color:var(--accent-orange);border:1px solid rgba(255,140,0,0.4);font-family:'Orbitron',sans-serif;font-size:0.8rem;padding:6px 16px;">BO7-WZ — ZOMBIES</span></div>
+
+<!-- Zombies Shoot Spam -->
+<div class="feature-card orange oled-orange">
+  <div style="margin-bottom:8px;"><span class="page-label" style="background:rgba(255,140,0,0.15);color:var(--accent-orange);border:1px solid rgba(255,140,0,0.3);">BO7-WZ — ZOMBIES</span></div>
+  <div class="feature-header">
+    <span class="feature-name" style="color:var(--accent-orange);text-shadow:0 0 8px var(--accent-orange);">Shoot Spam (R2)</span>
+    <div class="feature-combo">
+      <span class="key" style="background:var(--accent-orange);text-shadow:0 0 5px var(--accent-orange);">CUSTOM BIND</span>
+    </div>
+  </div>
+  <p class="feature-desc" style="color:var(--accent-orange);">Toggles continuous R2 spam — rapidly presses fire for you non-stop. Assign your toggle via <strong style="color:#fff;">BO7-WZ → Miscs → Shoot Bind</strong> in the menu. Defaults to None until you set it. Saves across power cycles.</p>
+</div>
+
+<!-- Zombies Ability Spam -->
+<div class="feature-card yellow oled-yellow">
+  <div style="margin-bottom:8px;"><span class="page-label" style="background:rgba(255,215,0,0.15);color:var(--accent-yellow);border:1px solid rgba(255,215,0,0.3);">BO7-WZ — ZOMBIES</span></div>
+  <div class="feature-header">
+    <span class="feature-name" style="color:var(--accent-yellow);text-shadow:0 0 8px var(--accent-yellow);">Ability Spam (LB+RB)</span>
+    <div class="feature-combo">
+      <span class="key" style="background:var(--accent-yellow);text-shadow:0 0 5px var(--accent-yellow);">CUSTOM BIND</span>
+    </div>
+  </div>
+  <p class="feature-desc" style="color:var(--accent-yellow);">Spams L1+R1 together to rapidly trigger special abilities on cooldown. Assign your toggle via <strong style="color:#fff;">BO7-WZ → Miscs → Ability Bind</strong> in the menu. Defaults to None until you set it. Saves across power cycles.</p>
+</div>
+
+<!-- Zombies Move Spam -->
+<div class="feature-card pink">
+  <div style="margin-bottom:8px;"><span class="page-label" style="background:rgba(255,105,180,0.15);color:var(--accent-pink);border:1px solid rgba(255,105,180,0.3);">BO7-WZ — ZOMBIES</span></div>
+  <div class="feature-header">
+    <span class="feature-name" style="color:var(--accent-pink);text-shadow:0 0 8px var(--accent-pink);">Move Spam</span>
+    <div class="feature-combo">
+      <span class="key" style="background:var(--accent-pink);text-shadow:0 0 5px var(--accent-pink);">CUSTOM BIND</span>
+    </div>
+  </div>
+  <p class="feature-desc" style="color:var(--accent-pink);">Toggles automated side-to-side strafing + periodic crouch to keep your character moving and avoid damage in Zombies. Assign your toggle via <strong style="color:#fff;">BO7-WZ → Miscs → Move Bind</strong> in the menu. Defaults to None until you set it. Saves across power cycles.</p>
+</div>
+
+<!-- Zombies AA -->
+<div class="feature-card green">
+  <div style="margin-bottom:8px;"><span class="page-label" style="background:rgba(0,255,0,0.15);color:var(--accent-green);border:1px solid rgba(0,255,0,0.3);">BO7-WZ — ZOMBIES</span></div>
+  <div class="feature-header">
+    <span class="feature-name" style="color:var(--accent-green);text-shadow:0 0 8px var(--accent-green);">Anti-Recoil, AA &amp; Strafe</span>
+    <div class="feature-combo">
+      <span class="key" style="background:var(--accent-green);text-shadow:0 0 5px var(--accent-green);">MENU ONLY</span>
+    </div>
+  </div>
+  <p class="feature-desc" style="color:var(--accent-green);">Zombies has its own independent set of Anti-Recoil, Bull Tracker V4, Triple Aim V4 and Strafe Assist — all with the same adjustable parameters as MP/WZ but saved separately so your Zombies and MP settings never interfere with each other.</p>
+</div>
+
+</div><!-- end features-grid -->
+</section>
+
+<!-- LED INDICATORS -->
+<section>
+<h2 class="section-title">LED Indicators — BO7-WZ MP/WZ</h2>
+<div class="led-grid">
+  <div class="led-item"><div class="led-dot white"></div><div class="led-label"><strong>White</strong> — AR + Tracker + Triple + Strafe all ON</div></div>
+  <div class="led-item"><div class="led-dot pink"></div><div class="led-label"><strong>Pink/Magenta</strong> — AR + Tracker + Triple ON</div></div>
+  <div class="led-item"><div class="led-dot" style="background:#ff0080;color:#ff0080;"></div><div class="led-label"><strong>Hot Pink</strong> — AR + Tracker ON</div></div>
+  <div class="led-item"><div class="led-dot orange"></div><div class="led-label"><strong>Orange</strong> — AR + Triple ON</div></div>
+  <div class="led-item"><div class="led-dot cyan"></div><div class="led-label"><strong>Cyan</strong> — Tracker + Triple ON</div></div>
+  <div class="led-item"><div class="led-dot" style="background:#00ff80;color:#00ff80;"></div><div class="led-label"><strong>Green-Cyan</strong> — Strafe ON</div></div>
+  <div class="led-item"><div class="led-dot red"></div><div class="led-label"><strong>Red</strong> — Anti-Recoil only ON</div></div>
+  <div class="led-item"><div class="led-dot blue"></div><div class="led-label"><strong>Blue</strong> — Bull Tracker only ON</div></div>
+  <div class="led-item"><div class="led-dot purple"></div><div class="led-label"><strong>Purple</strong> — Triple Aim only ON</div></div>
+  <div class="led-item"><div class="led-dot gray"></div><div class="led-label"><strong>Off</strong> — All BO7-WZ features OFF</div></div>
+</div>
+
+<h2 class="section-title" style="margin-top:40px;">LED Indicators — BO7-WZ Zombies</h2>
+<div class="led-grid">
+  <div class="led-item"><div class="led-dot orange"></div><div class="led-label"><strong>Orange</strong> — Shoot + Ability + Move Spam ON</div></div>
+  <div class="led-item"><div class="led-dot yellow"></div><div class="led-label"><strong>Yellow</strong> — Shoot + Ability Spam ON</div></div>
+  <div class="led-item"><div class="led-dot cyan"></div><div class="led-label"><strong>Cyan</strong> — Shoot + Move Spam ON</div></div>
+  <div class="led-item"><div class="led-dot pink"></div><div class="led-label"><strong>Pink</strong> — Ability + Move Spam ON</div></div>
+  <div class="led-item"><div class="led-dot green"></div><div class="led-label"><strong>Green</strong> — Shoot Spam only</div></div>
+  <div class="led-item"><div class="led-dot blue"></div><div class="led-label"><strong>Blue</strong> — Ability Spam only</div></div>
+  <div class="led-item"><div class="led-dot red"></div><div class="led-label"><strong>Red</strong> — Move Spam only</div></div>
+  <div class="led-item"><div class="led-dot gray"></div><div class="led-label"><strong>Off</strong> — All Zombies features OFF</div></div>
+</div>
+
+<h2 class="section-title" style="margin-top:40px;">LED Indicators — R6</h2>
+<div class="led-grid">
+  <div class="led-item"><div class="led-dot orange"></div><div class="led-label"><strong>Orange</strong> — Attacker active, features running</div></div>
+  <div class="led-item"><div class="led-dot cyan"></div><div class="led-label"><strong>Cyan</strong> — Defender active, features running</div></div>
+  <div class="led-item"><div class="led-dot" style="background:rgba(0,128,128,1);color:rgba(0,128,128,1);"></div><div class="led-label"><strong>Teal</strong> — Idle / screensaver</div></div>
+</div>
+</section>
+
+<!-- QUICK REFERENCE — BO7-WZ -->
+<section>
+<h2 class="section-title">Quick Reference — BO7-WZ Zombies Hotkeys</h2>
+<div class="quick-ref">
+<table>
+  <thead><tr><th>Combo</th><th>Action</th><th>Page</th></tr></thead>
+  <tbody>
+    <tr><td><span class="key" style="background:var(--accent-cyan);text-shadow:0 0 5px var(--accent-cyan);">L2</span> + <span class="key" style="background:var(--accent-cyan);text-shadow:0 0 5px var(--accent-cyan);">OPTIONS</span></td><td>Open Menu</td><td style="color:var(--accent-cyan);">All</td></tr>
+  </tbody>
+</table>
+</div>
+</section>
+
+
+<!-- ══════════════════════ MENU SETTINGS REFERENCE ══════════════════════ -->
+<section>
+<h2 class="section-title">Menu Settings Reference</h2>
+<p style="color:var(--text-secondary);margin-bottom:30px;font-size:1.05rem;"><strong style="color:var(--accent-cyan);">All BO7-WZ MP/WZ settings are menu only.</strong> Every setting listed below is accessed through the menu only — no hotkeys. Open with <span style="color:var(--accent-cyan);">L2 + Options</span>, navigate to the category, enter it, then use <span style="color:var(--accent-cyan);">LEFT/RIGHT</span> to flip between pages and <span style="color:var(--accent-cyan);">UP/DOWN</span> to change values.</p>
+
+<!-- ──────── R6 ATTACKERS ──────── -->
+<h3 style="font-family:'Orbitron',sans-serif;color:var(--accent-orange);font-size:1.05rem;margin:35px 0 15px;text-shadow:0 0 8px var(--accent-orange);letter-spacing:2px;">▸ R6 — ATTACKERS</h3>
+<div class="features-grid">
+
+<div class="feature-card orange">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-orange);">Operator</span></div>
+  <p class="feature-desc" style="color:var(--accent-orange);">Scroll through all 39 Attacker operators. As soon as you change this, the script auto-loads that operator's tuned Anti-Recoil values and default Rapid Fire mode for both Primary and Secondary weapons.</p>
+</div>
+
+<div class="feature-card orange">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-orange);">Gun</span></div>
+  <p class="feature-desc" style="color:var(--accent-orange);">Choose which weapon slot is active — Primary or Secondary. The script switches the Anti-Recoil and Rapid Fire to the correct values for that slot automatically.</p>
+</div>
+
+<div class="feature-card red">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-red);">AR Vertical</span></div>
+  <p class="feature-desc" style="color:var(--accent-red);">Sets the vertical Anti-Recoil pull strength for the currently selected gun. Higher values pull the stick down more aggressively to counter upward recoil. Each operator has its own preset tuned to their primary.</p>
+</div>
+
+<div class="feature-card red">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-red);">AR Horizontal</span></div>
+  <p class="feature-desc" style="color:var(--accent-red);">Sets the horizontal Anti-Recoil correction. Positive values pull right, negative pull left. Adjust this if your shots drift sideways while holding the trigger.</p>
+</div>
+
+<div class="feature-card green">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-green);">Rapid Fire</span></div>
+  <p class="feature-desc" style="color:var(--accent-green);">Toggle Rapid Fire ON or OFF for the active gun slot. When ON, holding R2 fires at the rate set by RF Speed instead of the gun's natural fire rate.</p>
+</div>
+
+<div class="feature-card green">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-green);">RF Speed</span></div>
+  <p class="feature-desc" style="color:var(--accent-green);">Adjusts the interval between rapid fire shots in milliseconds. Lower = faster fire rate. Tune this to match your gun's max RPM so shots don't get eaten by the game engine.</p>
+</div>
+
+<div class="feature-card green">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-green);">RF For All</span></div>
+  <p class="feature-desc" style="color:var(--accent-green);">When ON, Rapid Fire applies to any weapon regardless of which operator or slot is selected — useful if you want RF active on both guns simultaneously without switching slots.</p>
+</div>
+
+<div class="feature-card green">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-green);">Skel Key RF</span></div>
+  <p class="feature-desc" style="color:var(--accent-green);">Skeleton Key Rapid Fire — applies Rapid Fire specifically to the secondary weapon (Skel Key shotgun attachment) independently from the Primary RF toggle.</p>
+</div>
+
+<div class="feature-card blue">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-blue);">Crouch Spam</span></div>
+  <p class="feature-desc" style="color:var(--accent-blue);">Toggle automatic rapid crouch/stand cycling. When active, your character continuously crouches and stands at the speed set by Crouch Speed — useful for jiggle peeking or making yourself a harder target.</p>
+</div>
+
+<div class="feature-card blue">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-blue);">Crouch Speed</span></div>
+  <p class="feature-desc" style="color:var(--accent-blue);">Sets how fast the crouch spam cycles in milliseconds. Lower values = faster crouch cycling. Tune it to the speed where the animation actually completes each cycle in-game.</p>
+</div>
+
+<div class="feature-card blue">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-blue);">Strafe</span></div>
+  <p class="feature-desc" style="color:var(--accent-blue);">Toggle left-right strafing. Automatically moves the left stick side to side at the speed set by Strafe Speed — keeps you moving laterally to avoid headshots.</p>
+</div>
+
+<div class="feature-card blue">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-blue);">Strafe Speed</span></div>
+  <p class="feature-desc" style="color:var(--accent-blue);">Controls how long each strafe direction lasts in milliseconds before switching. Lower = faster side-to-side movement. Adjust to match your sensitivity so the strafe feels natural.</p>
+</div>
+
+<div class="feature-card blue">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-blue);">Shaiko Lean</span></div>
+  <p class="feature-desc" style="color:var(--accent-blue);">Toggle Shaiko movement — a rapid lean technique used to peek corners more unpredictably. Automates the lean timing so you don't have to manually double-tap the lean buttons.</p>
+</div>
+
+<div class="feature-card blue">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-blue);">Shaiko Speed</span></div>
+  <p class="feature-desc" style="color:var(--accent-blue);">Sets the speed of the Shaiko lean cycle. Tune this so the lean animation fully completes before reversing — too fast and the game won't register the lean.</p>
+</div>
+
+<div class="feature-card blue">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-blue);">Lean Spam</span></div>
+  <p class="feature-desc" style="color:var(--accent-blue);">Toggle rapid lean left/right spam. More aggressive than Shaiko — rapidly switches lean direction to make your upper body flicker. Great for peeking tight angles.</p>
+</div>
+
+<div class="feature-card blue">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-blue);">Lean Speed</span></div>
+  <p class="feature-desc" style="color:var(--accent-blue);">Sets how fast the lean spam alternates. Adjust based on your framerate and sensitivity — find the sweet spot where each lean registers before switching.</p>
+</div>
+
+<div class="feature-card blue">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-blue);">Prone Shot</span></div>
+  <p class="feature-desc" style="color:var(--accent-blue);">When ON, the script automatically goes prone the moment you fire. Good for catching enemies off guard who don't expect a sudden height change during an engagement.</p>
+</div>
+
+<div class="feature-card blue">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-blue);">Tea Bag</span></div>
+  <p class="feature-desc" style="color:var(--accent-blue);">Toggle automated tea bagging. Rapidly crouches and stands repeatedly — purely cosmetic, but automated so you don't have to mash the button manually.</p>
+</div>
+
+<div class="feature-card blue">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-blue);">Tea Bag Speed</span></div>
+  <p class="feature-desc" style="color:var(--accent-blue);">Sets the speed of the tea bag cycle. Higher speed = more rapid crouches per second. Adjust to taste.</p>
+</div>
+
+<div class="feature-card blue">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-blue);">Auto Lean</span></div>
+  <p class="feature-desc" style="color:var(--accent-blue);">When ON, the script automatically leans while you are aiming down sights. Lets you keep your crosshair on target while the lean happens automatically.</p>
+</div>
+
+<div class="feature-card blue">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-blue);">Hip Lean</span></div>
+  <p class="feature-desc" style="color:var(--accent-blue);">Applies lean automatically while you are hip firing (not ADS). Useful for peeking wide angles from the hip without manually pressing the lean buttons.</p>
+</div>
+
+<div class="feature-card purple">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-purple);">Dead Zone</span></div>
+  <p class="feature-desc" style="color:var(--accent-purple);">Sets the stick dead zone value. A lower dead zone means the sticks register movement sooner, giving you more responsive micro-adjustments. Tune this to eliminate stick drift without losing precision.</p>
+</div>
+
+<div class="feature-card purple">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-purple);">On Cams</span></div>
+  <p class="feature-desc" style="color:var(--accent-purple);">Special mode for when you are viewing through a drone, Valkyrie cam, or any remote camera. Toggle this ON while droning so the script adjusts its behaviour for camera control instead of player movement.</p>
+</div>
+
+<div class="feature-card purple">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-purple);">Pin On Shot</span></div>
+  <p class="feature-desc" style="color:var(--accent-purple);">When active, the script briefly locks the right stick position the moment you pull the trigger, reducing muzzle wander on the first shot. Helps with precision burst firing.</p>
+</div>
+
+<div class="feature-card purple">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-purple);">Auto Scan</span></div>
+  <p class="feature-desc" style="color:var(--accent-purple);">Automates a slow scanning look movement. Useful when holding an angle for a long time — keeps your view slightly moving so you don't lose awareness while waiting.</p>
+</div>
+
+<div class="feature-card purple">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-purple);">Inverted AR</span></div>
+  <p class="feature-desc" style="color:var(--accent-purple);">Flips the direction of the Anti-Recoil. If your gun pulls down instead of up (rare but can happen with certain attachments or settings), turn this ON so the AR compensates in the correct direction.</p>
+</div>
+
+<div class="feature-card purple">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-purple);">Abilities</span></div>
+  <p class="feature-desc" style="color:var(--accent-purple);">Macro for triggering your operator's special ability. Automates the button press sequence needed to activate gadgets that require a specific timing or combination.</p>
+</div>
+
+<div class="feature-card purple">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-purple);">LED</span></div>
+  <p class="feature-desc" style="color:var(--accent-purple);">Sets a custom LED colour for the currently selected operator. Lets you visually identify which operator is loaded at a glance from the Cronus LED without opening the menu.</p>
+</div>
+
+</div><!-- end R6 ATK grid -->
+
+<!-- ──────── R6 DEFENDERS ──────── -->
+<h3 style="font-family:'Orbitron',sans-serif;color:var(--accent-cyan);font-size:1.05rem;margin:45px 0 15px;text-shadow:0 0 8px var(--accent-cyan);letter-spacing:2px;">▸ R6 — DEFENDERS</h3>
+<p style="color:var(--text-secondary);margin-bottom:20px;font-size:1.05rem;">Defenders have the exact same menu page layout and settings as Attackers — Operator, Gun, AR Vertical, AR Horizontal, Rapid Fire, RF Speed, RF For All, all Movement macros and all Misc options. Everything is saved independently from the Attacker side so your Defender settings never overwrite your Attacker configuration. The only difference is the operator roster (38 Defenders) and their tuned preset AR values.</p>
+
+<!-- ──────── BO7-WZ MP / WARZONE ──────── -->
+<h3 style="font-family:'Orbitron',sans-serif;color:var(--accent-green);font-size:1.05rem;margin:45px 0 15px;text-shadow:0 0 8px var(--accent-green);letter-spacing:2px;">▸ BO7-WZ — MP / WARZONE</h3>
+<div class="features-grid">
+
+<div class="feature-card green">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-green);">Anti-Recoil (Toggle)</span></div>
+  <p class="feature-desc" style="color:var(--accent-green);">Turns Anti-Recoil ON or OFF. When ON, the recoil compensation activates only while you hold ADS (L2) and Fire (R2) simultaneously — no effect on normal movement or ADS alone.</p>
+</div>
+
+<div class="feature-card green">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-green);">AR V-Strength</span></div>
+  <p class="feature-desc" style="color:var(--accent-green);">Sets how strongly the script pulls the right stick down to counter vertical recoil. Higher values = more downward pull. Default is 22 — adjust based on your gun's kick and attachments.</p>
+</div>
+
+<div class="feature-card green">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-green);">AR H-Strength</span></div>
+  <p class="feature-desc" style="color:var(--accent-green);">Sets horizontal recoil correction. Positive values push right, negative push left. Default is 0. Only adjust this if your gun consistently drifts left or right during sustained fire.</p>
+</div>
+
+<div class="feature-card cyan">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-cyan);">Bull Tracker (Toggle)</span></div>
+  <p class="feature-desc" style="color:var(--accent-cyan);">Turns Bull Tracker V4 ON or OFF. When ON, applies a circular motion to the right stick while ADS or firing to help lock onto and track moving targets.</p>
+</div>
+
+<div class="feature-card cyan">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-cyan);">Tracker Strength</span></div>
+  <p class="feature-desc" style="color:var(--accent-cyan);">Controls how far the tracker pulls the stick in its circular motion. Higher = stronger pull toward the target. Default is 12. Too high can over-correct and miss — find the balance for your playstyle.</p>
+</div>
+
+<div class="feature-card cyan">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-cyan);">Tracker Speed</span></div>
+  <p class="feature-desc" style="color:var(--accent-cyan);">Controls how fast the tracker completes each rotation cycle. Higher = faster circular motion. Default is 24. Increase for faster-moving targets, decrease for steadier tracking.</p>
+</div>
+
+<div class="feature-card purple">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-purple);">Triple Aim V4 (Toggle)</span></div>
+  <p class="feature-desc" style="color:var(--accent-purple);">Turns Triple Aim V4 sticky aim assist ON or OFF. Applies a subtle oscillating aim input that helps snap and stick to targets. Behaviour changes depending on whether you are ADS, ADS+firing, or hip firing.</p>
+</div>
+
+<div class="feature-card purple">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-purple);">Ads Size</span></div>
+  <p class="feature-desc" style="color:var(--accent-purple);">Sets the aim assist strength while ADS only (not firing). Controls how strongly the aim snaps to nearby targets when you are scoping in without pulling the trigger.</p>
+</div>
+
+<div class="feature-card purple">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-purple);">Ads Wait</span></div>
+  <p class="feature-desc" style="color:var(--accent-purple);">Sets the timing delay between each aim assist pulse while ADS. Lower = faster pulsing. Tune alongside Ads Size to find the rhythm that feels smooth rather than jerky.</p>
+</div>
+
+<div class="feature-card purple">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-purple);">AdsFire Size</span></div>
+  <p class="feature-desc" style="color:var(--accent-purple);">Sets the aim assist strength while ADS and firing simultaneously. This is your main combat value — how hard the aim snaps to targets while you are actively shooting.</p>
+</div>
+
+<div class="feature-card purple">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-purple);">AdsFire Wait</span></div>
+  <p class="feature-desc" style="color:var(--accent-purple);">Timing delay between aim pulses while ADS and firing. Lower values pulse faster. Match this to your gun's fire rate for the best feel.</p>
+</div>
+
+<div class="feature-card purple">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-purple);">Hip Size</span></div>
+  <p class="feature-desc" style="color:var(--accent-purple);">Sets the aim assist strength while hip firing (no ADS). Controls how strongly the aim pulls toward targets during close-quarters hip-fire engagements.</p>
+</div>
+
+<div class="feature-card purple">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-purple);">Hip Wait</span></div>
+  <p class="feature-desc" style="color:var(--accent-purple);">Timing delay between aim pulses while hip firing. Tune this alongside Hip Size for smooth hip-fire tracking without the aim feeling like it stutters.</p>
+</div>
+
+<div class="feature-card blue">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-blue);">Strafe Assist (Toggle)</span></div>
+  <p class="feature-desc" style="color:var(--accent-blue);">Turns Strafe Assist ON or OFF. When ON, automatically moves the left stick sideways during the initial fire window to make your character harder to hit while you engage.</p>
+</div>
+
+<div class="feature-card blue">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-blue);">Strafe Time</span></div>
+  <p class="feature-desc" style="color:var(--accent-blue);">Controls how long (in milliseconds) after you start firing that the strafe assist stays active. Higher = strafe continues longer into the engagement. Lower = only activates on the first few shots.</p>
+</div>
+
+<div class="feature-card blue">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-blue);">Strafe Strength</span></div>
+  <p class="feature-desc" style="color:var(--accent-blue);">Sets how far the stick moves sideways during strafe assist. Higher = wider strafes. Keep this moderate — too high and your character moves so far sideways that your aim loses the target.</p>
+</div>
+
+<div class="feature-card cyan">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-cyan);">Soft Triggers</span></div>
+  <p class="feature-desc" style="color:var(--accent-cyan);">When ON, converts analog L2 and R2 inputs to full 100% digital presses the moment you touch them. Eliminates any travel time on the trigger so ADS and fire register instantly with the lightest touch.</p>
+</div>
+
+</div><!-- end BO7 MP grid -->
+
+<!-- ──────── BO7-WZ ZOMBIES ──────── -->
+<h3 style="font-family:'Orbitron',sans-serif;color:var(--accent-orange);font-size:1.05rem;margin:45px 0 15px;text-shadow:0 0 8px var(--accent-orange);letter-spacing:2px;">▸ BO7-WZ — ZOMBIES</h3>
+<div class="features-grid">
+
+<div class="feature-card orange">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-orange);">Shoot Spam (Toggle)</span></div>
+  <p class="feature-desc" style="color:var(--accent-orange);">Turns continuous R2 spam ON or OFF. When active the script holds and releases R2 repeatedly without you touching it — fire non-stop through high rounds without cramping your finger.</p>
+</div>
+
+<div class="feature-card yellow">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-yellow);">Ability Spam (Toggle)</span></div>
+  <p class="feature-desc" style="color:var(--accent-yellow);">Turns L1+R1 ability spam ON or OFF. Rapidly activates both bumpers together to trigger operator abilities on cooldown automatically — great for skills that recharge quickly and need constant activation.</p>
+</div>
+
+<div class="feature-card pink">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-pink);">Move Spam (Toggle)</span></div>
+  <p class="feature-desc" style="color:var(--accent-pink);">Turns movement automation ON or OFF. Automatically strafes side to side and periodically crouches to keep your character in constant motion — reduces how often you get hit while grinding high rounds.</p>
+</div>
+
+<div class="feature-card green">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-green);">Z Anti-Recoil (Toggle)</span></div>
+  <p class="feature-desc" style="color:var(--accent-green);">Zombies-only Anti-Recoil toggle — completely independent from MP/WZ. Activates while ADS + Fire are held. Lets you run different recoil settings for Zombies weapons without touching your MP setup.</p>
+</div>
+
+<div class="feature-card green">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-green);">Z AR V-Strength</span></div>
+  <p class="feature-desc" style="color:var(--accent-green);">Vertical Anti-Recoil strength for Zombies only. Tune this to whatever weapon you run most in Zombies — typically you want higher values for LMGs and ARs, lower for SMGs.</p>
+</div>
+
+<div class="feature-card green">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-green);">Z AR H-Strength</span></div>
+  <p class="feature-desc" style="color:var(--accent-green);">Horizontal Anti-Recoil correction for Zombies only. Adjust if your Zombies weapon drifts left or right during sustained fire at high round hordes.</p>
+</div>
+
+<div class="feature-card cyan">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-cyan);">Z Bull Tracker (Toggle)</span></div>
+  <p class="feature-desc" style="color:var(--accent-cyan);">Zombies-specific Bull Tracker V4 toggle. Works identically to the MP/WZ version but is saved and controlled independently — so you can have Tracker ON for Zombies and OFF for MP without any conflict.</p>
+</div>
+
+<div class="feature-card cyan">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-cyan);">Z Tracker Strength</span></div>
+  <p class="feature-desc" style="color:var(--accent-cyan);">Pull strength for the Zombies Bull Tracker. In Zombies you're often surrounded by multiple enemies moving quickly — you may want a higher strength than MP to snap between targets faster.</p>
+</div>
+
+<div class="feature-card cyan">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-cyan);">Z Tracker Speed</span></div>
+  <p class="feature-desc" style="color:var(--accent-cyan);">Rotation speed of the Zombies Bull Tracker cycle. Faster speed helps track the chaotic movement of multiple zombies rushing you at once.</p>
+</div>
+
+<div class="feature-card purple">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-purple);">Z Triple Aim (Toggle)</span></div>
+  <p class="feature-desc" style="color:var(--accent-purple);">Zombies-specific Triple Aim V4 toggle — same sticky aim assist as MP/WZ but tuned and saved separately. Useful for locking onto zombie heads specifically without affecting your MP aim settings.</p>
+</div>
+
+<div class="feature-card purple">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-purple);">Z Ads Size</span></div>
+  <p class="feature-desc" style="color:var(--accent-purple);">Aim assist strength while ADS in Zombies. Since zombies move more predictably than players you might prefer a different value here than your MP setting.</p>
+</div>
+
+<div class="feature-card purple">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-purple);">Z Ads Wait</span></div>
+  <p class="feature-desc" style="color:var(--accent-purple);">Pulse timing between aim inputs while ADS in Zombies. Tune this with Z Ads Size for smooth head-tracking on zombie hordes.</p>
+</div>
+
+<div class="feature-card purple">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-purple);">Z AdsFire Size</span></div>
+  <p class="feature-desc" style="color:var(--accent-purple);">Aim assist strength while ADS and firing in Zombies. This is the most important Zombies AA value — controls how hard the aim snaps to zombie heads while you're actively pulling the trigger.</p>
+</div>
+
+<div class="feature-card purple">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-purple);">Z AdsFire Wait</span></div>
+  <p class="feature-desc" style="color:var(--accent-purple);">Pulse timing while ADS and firing in Zombies. Match this to the fire rate of your weapon for the best tracking consistency through a horde.</p>
+</div>
+
+<div class="feature-card purple">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-purple);">Z Hip Size</span></div>
+  <p class="feature-desc" style="color:var(--accent-purple);">Hip fire aim assist strength in Zombies. In tight corridors or when surrounded, hip fire is common — dial this up to help snap onto zombie bodies without ADS.</p>
+</div>
+
+<div class="feature-card purple">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-purple);">Z Hip Wait</span></div>
+  <p class="feature-desc" style="color:var(--accent-purple);">Pulse timing between hip fire aim inputs in Zombies. Tune alongside Z Hip Size so the aim feels sticky without being so aggressive it pulls past the target.</p>
+</div>
+
+<div class="feature-card blue">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-blue);">Z Strafe Assist (Toggle)</span></div>
+  <p class="feature-desc" style="color:var(--accent-blue);">Zombies-specific Strafe Assist. Applies left-stick movement while you begin firing to keep your character moving during engagements. Helps avoid getting cornered or swarmed in high rounds.</p>
+</div>
+
+<div class="feature-card blue">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-blue);">Z Strafe Time</span></div>
+  <p class="feature-desc" style="color:var(--accent-blue);">How long the strafe assist stays active after you start firing in Zombies. In Zombies you often hold the trigger for longer, so you may want this higher than your MP value.</p>
+</div>
+
+<div class="feature-card blue">
+  <div class="feature-header"><span class="feature-name" style="color:var(--accent-blue);">Z Strafe Strength</span></div>
+  <p class="feature-desc" style="color:var(--accent-blue);">How far the stick moves sideways during Zombies strafe assist. Keep it moderate — you still want to control your escape route while the strafe keeps you moving.</p>
+</div>
+
+</div><!-- end Zombies grid -->
+</section>
+
+<!-- TIPS -->
+<section>
+<h2 class="section-title">Tips &amp; Usage</h2>
+<ul class="tips-list">
+  <li style="color:#fff;">Open the menu with <span style="color:var(--accent-cyan);">L2 + Options</span>, select <strong>R6</strong> then <strong>Attackers</strong> or <strong>Defenders</strong>, then use <strong>LEFT/RIGHT</strong> to flip between Op &amp; Gun, Anti-Recoil, Rapid Fire, Movement and Misc pages.</li>
+  <li style="color:var(--accent-orange);">Always set your Operator first — the script auto-loads that operator's tuned AR and RF values. Then pick your gun slot (Primary or Secondary) before adjusting anything else.</li>
+  <li style="color:var(--accent-cyan);">Attacker and Defender settings are saved completely separately — switching sides in-game won't affect the other side's configuration.</li>
+  <li style="color:var(--accent-green);">BO7-WZ MP/WZ and Zombies also save independently. Your Zombies spam settings won't touch your MP/WZ AA configuration.</li>
+  <li style="color:var(--accent-purple);">All BO7-WZ MP/WZ settings — Anti-Recoil, Bull Tracker, Triple Aim and Strafe Assist — are configured and toggled through the menu only. No in-game hotkeys.</li>
+  <li style="color:#fff;">All settings save automatically when you close the menu. They persist through power cycles — no re-configuring needed each session.</li>
+  <li style="color:#fff;">Check the LED on your Cronus device for instant visual feedback of which BO7-WZ features are currently active.</li>
+</ul>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p style="color:var(--accent-cyan);text-shadow:0 0 8px var(--accent-cyan);">Binds Multi FPS V1</p>
+  <p class="author">Created by O.BINDS</p>
+  <p style="margin-top:15px;font-size:0.85rem;color:var(--accent-cyan);text-shadow:0 0 8px var(--accent-cyan);">For use with Cronus Zen</p>
+  <p style="margin-top:8px;font-size:0.85rem;color:var(--accent-cyan);text-shadow:0 0 8px var(--accent-cyan);">Discord &amp; Instagram: <span style="color:#fff;text-shadow:0 0 8px var(--accent-cyan);">@o.binds</span></p>
+</footer>
+
+</div>
+
+<script>
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+function resize(){ canvas.width=window.innerWidth; canvas.height=window.innerHeight; }
+resize(); window.addEventListener('resize',resize);
+
+const themes = [
+  { name:'R6_ATK', primary:[255,140,0],   secondary:[255,200,60],  accent:[100,50,0]  },
+  { name:'R6_DEF', primary:[0,212,255],   secondary:[58,190,255],  accent:[0,70,100]  },
+  { name:'BO7_MP', primary:[0,200,60],    secondary:[0,255,120],   accent:[0,70,30]   },
+  { name:'ZOMBIES',primary:[180,0,0],     secondary:[255,60,0],    accent:[70,0,0]    },
+];
+let themeIdx=0,nextThemeIdx=1,blendT=0;
+function lerp3(a,b,t){ return a.map((v,i)=>Math.round(v+(b[i]-v)*t)); }
+function rgb(c,a=1){ return `rgba(${c[0]},${c[1]},${c[2]},${a})`; }
+
+const STARS=200;
+let stars=Array.from({length:STARS},()=>({x:Math.random()*2000,y:Math.random()*1200,size:Math.random()*1.5+0.3,speed:Math.random()*0.3+0.05,opacity:Math.random()*0.7+0.2,twinkle:Math.random()*Math.PI*2,ts:Math.random()*0.03+0.01}));
+const PARTS=80;
+let parts=Array.from({length:PARTS},()=>spawnPart(true));
+function spawnPart(rand){
+  const t=themes[Math.floor(Math.random()*themes.length)];
+  const c=Math.random()<0.5?t.primary:t.secondary;
+  return {x:Math.random()*window.innerWidth,y:rand?Math.random()*window.innerHeight:window.innerHeight+20,vx:(Math.random()-0.5)*0.8,vy:-(0.4+Math.random()*1.5),size:Math.random()*3+0.5,opacity:Math.random()*0.8+0.2,c,life:1,decay:0.002+Math.random()*0.003,twinkle:Math.random()*Math.PI*2,ts:0.05+Math.random()*0.05};
+}
+let bolts=[],boltTimer=0;
+function makeBolt(color){
+  const x=Math.random()*window.innerWidth,segs=[];
+  let cx=x,cy=0;
+  while(cy<window.innerHeight*0.6){ const nx=cx+(Math.random()-0.5)*80,ny=cy+30+Math.random()*60; segs.push({x1:cx,y1:cy,x2:nx,y2:ny}); cx=nx; cy=ny; }
+  return {segs,color,life:1,decay:0.05+Math.random()*0.08};
+}
+function drawHexGrid(color,alpha){
+  const size=40,w=size*2,h=Math.sqrt(3)*size;
+  ctx.strokeStyle=`rgba(${color[0]},${color[1]},${color[2]},${alpha})`;
+  ctx.lineWidth=0.5; ctx.beginPath();
+  for(let row=-1;row<canvas.height/h+2;row++){ for(let col=-1;col<canvas.width/w+2;col++){
+    const ox=col*w*0.75+(row%2?w*0.375:0),oy=row*h;
+    for(let i=0;i<6;i++){ const a=Math.PI/3*i-Math.PI/6,bx=Math.PI/3*(i+1)-Math.PI/6; ctx.moveTo(ox+size*Math.cos(a),oy+size*Math.sin(a)); ctx.lineTo(ox+size*Math.cos(bx),oy+size*Math.sin(bx)); }
+  }} ctx.stroke();
+}
+function drawOrbs(c1,c2,t){
+  [[0.1,0.2,600],[0.9,0.8,500],[0.5,0.5,350],[0.2,0.85,300]].forEach(([fx,fy,r],i)=>{
+    const pulse=0.06+0.03*Math.sin(t*0.8+i*1.5),ox=fx*canvas.width+Math.sin(t*0.3+i)*40,oy=fy*canvas.height+Math.cos(t*0.2+i)*30,col=i%2===0?c1:c2;
+    const g=ctx.createRadialGradient(ox,oy,0,ox,oy,r);
+    g.addColorStop(0,`rgba(${col[0]},${col[1]},${col[2]},${pulse})`); g.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=g; ctx.fillRect(0,0,canvas.width,canvas.height);
+  });
+}
+function drawGround(c){
+  const g=ctx.createLinearGradient(0,canvas.height*0.75,0,canvas.height);
+  g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,`rgba(${c[0]},${c[1]},${c[2]},0.08)`);
+  ctx.fillStyle=g; ctx.fillRect(0,0,canvas.width,canvas.height);
+}
+let t=0,scanY=0;
+function animate(){
+  t+=0.008; blendT+=0.0008;
+  if(blendT>=1){ blendT=0; themeIdx=nextThemeIdx; nextThemeIdx=(nextThemeIdx+1)%themes.length; }
+  const cur=themes[themeIdx],nxt=themes[nextThemeIdx];
+  const primary=lerp3(cur.primary,nxt.primary,blendT),secondary=lerp3(cur.secondary,nxt.secondary,blendT);
+  ctx.fillStyle='#03030a'; ctx.fillRect(0,0,canvas.width,canvas.height);
+  drawOrbs(primary,secondary,t); drawHexGrid(primary,0.05); drawGround(primary);
+  stars.forEach(s=>{ s.twinkle+=s.ts; s.x-=s.speed; if(s.x<0) s.x=canvas.width; const a=s.opacity*(0.5+0.5*Math.sin(s.twinkle)); ctx.beginPath(); ctx.arc(s.x,s.y,s.size,0,Math.PI*2); ctx.fillStyle=`rgba(255,255,255,${a})`; ctx.fill(); });
+  boltTimer+=1;
+  if(boltTimer>80+Math.random()*120){ boltTimer=0; bolts.push(makeBolt(primary)); if(Math.random()<0.3) bolts.push(makeBolt(secondary)); }
+  bolts=bolts.filter(b=>b.life>0);
+  bolts.forEach(b=>{ b.life-=b.decay; ctx.save(); ctx.shadowColor=rgb(b.color,1); ctx.shadowBlur=20*b.life*3; ctx.strokeStyle=rgb(b.color,b.life*0.9); ctx.lineWidth=1.5*b.life; ctx.beginPath(); b.segs.forEach(s=>{ ctx.moveTo(s.x1,s.y1); ctx.lineTo(s.x2,s.y2); }); ctx.stroke(); ctx.restore(); });
+  parts.forEach((p,i)=>{ p.twinkle+=p.ts; p.life-=p.decay; p.x+=p.vx; p.y+=p.vy; if(p.life<=0||p.y<-10) parts[i]=spawnPart(false); const a=p.opacity*p.life*(0.7+0.3*Math.sin(p.twinkle)); ctx.save(); ctx.shadowColor=rgb(p.c,0.8); ctx.shadowBlur=8; ctx.beginPath(); ctx.arc(p.x,p.y,p.size,0,Math.PI*2); ctx.fillStyle=rgb(p.c,a); ctx.fill(); ctx.restore(); });
+  scanY=(scanY+1.5)%(canvas.height+80);
+  const sg=ctx.createLinearGradient(0,scanY-40,0,scanY+40);
+  sg.addColorStop(0,'rgba(0,0,0,0)'); sg.addColorStop(0.5,`rgba(${primary[0]},${primary[1]},${primary[2]},0.04)`); sg.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=sg; ctx.fillRect(0,scanY-40,canvas.width,80);
+  requestAnimationFrame(animate);
+}
+animate();
+</script>
+</body>
+</html>
